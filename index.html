@@ -375,6 +375,7 @@
       .btn-toggle { max-width: 140px; font-size: 1.05rem; }
     }
   </style>
+  <script src="https://mathteacher1618.github.io/quiz-sdk/tracker.js"></script>
 </head>
 <body>
 
@@ -491,6 +492,7 @@
             <button class="btn btn-sky" id="btn-retry"><span id="lbl-btn-retry">🔄 我想再試</span></button>
             <button class="btn btn-gray" id="btn-home"><span id="lbl-btn-home">回到主頁重新選擇</span></button>
           </div>
+          <div id="quiz-submit-box" data-html2canvas-ignore="true"></div>
         </div>
       </div>
     </div>
@@ -582,6 +584,11 @@
       document.getElementById('btn-home').addEventListener('click', goHome);
       document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
       document.getElementById('modal-confirm-btn').addEventListener('click', confirmModalAction);
+      window.QuizTracker?.init({
+        containerId: 'quiz-submit-box',
+        quizId: 'axial_symmetry',
+        quizTitle: '軸對稱'
+      });
     };
 
     function shuffleArray(arr) {
@@ -1001,6 +1008,7 @@
         currentUnitKey = unitKey;
         questions = (unitKey === 'unit1') ? generateUnit1Questions() : generateUnit2Questions();
         currentQIndex = 0; records = []; startTimeObj = new Date();
+        window.QuizTracker?.start();
 
         document.getElementById('page-home').classList.add('hidden');
         document.getElementById('page-report').classList.add('hidden');
@@ -1122,6 +1130,11 @@
           else tar = `選項 ${['A','B','C','D'][q.correctIndex]}`;
         } else { tar = t.u2TargetText; }
         records[currentQIndex] = { qIndex: currentQIndex + 1, unit: q.unit, tier: q.tier, type: q.type, questionObj: q, targetAns: tar, userFirstWrong: null, isCorrectOnFirstTry: false, solved: false };
+        window.QuizTracker?.record({
+          qNo: currentQIndex + 1,
+          isCorrect: isCorrect,
+          level: q.tier
+        });
       }
 
       if (isCorrect) {
@@ -1196,6 +1209,7 @@
     function nextQuestion() { currentQIndex++; if (currentQIndex < questions.length) loadQuestion(); else showReport(); }
 
     function showReport() {
+      window.QuizTracker?.finish();
       const end = new Date(), t = i18n[currentLang];
       document.getElementById('page-quiz').classList.add('hidden'); document.getElementById('page-report').classList.remove('hidden');
       document.getElementById('report-main-title').innerText = t.reportTitle; document.getElementById('lbl-start-time').innerText = t.startTime;
