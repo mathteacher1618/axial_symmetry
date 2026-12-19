@@ -587,7 +587,9 @@
       window.QuizTracker?.init({
         containerId: 'quiz-submit-box',
         quizId: 'axial_symmetry',
-        quizTitle: '軸對稱'
+        quizTitle: '軸對稱',
+        grade: 'P6',
+        topic: '圖形與空間'
       });
     };
 
@@ -1008,7 +1010,9 @@
         currentUnitKey = unitKey;
         questions = (unitKey === 'unit1') ? generateUnit1Questions() : generateUnit2Questions();
         currentQIndex = 0; records = []; startTimeObj = new Date();
-        window.QuizTracker?.start();
+        window.QuizTracker?.start({
+          unitTitle: unitKey === 'unit1' ? i18n.zh.unit1 : i18n.zh.unit2
+        });
 
         document.getElementById('page-home').classList.add('hidden');
         document.getElementById('page-report').classList.add('hidden');
@@ -1130,10 +1134,16 @@
           else tar = `選項 ${['A','B','C','D'][q.correctIndex]}`;
         } else { tar = t.u2TargetText; }
         records[currentQIndex] = { qIndex: currentQIndex + 1, unit: q.unit, tier: q.tier, type: q.type, questionObj: q, targetAns: tar, userFirstWrong: null, isCorrectOnFirstTry: false, solved: false };
+        const qText = q.unit === 'unit1'
+          ? (q.type === 'basic' ? `分辨軸對稱：${q.name_zh}` : q.type === 'intermediate' ? `對稱軸數量：${q.name_zh}` : `補全對稱圖像：${q.template?.name_zh || ''}`)
+          : `製作軸對稱圖形（${({'easy-vert':'垂直對稱軸','easy-horiz':'水平對稱軸','med-main':'主對角線對稱軸','med-anti':'副對角線對稱軸','hard-cross':'十字對稱軸'})[q.axisType] || q.axisType}）`;
         window.QuizTracker?.record({
           qNo: currentQIndex + 1,
           isCorrect: isCorrect,
-          level: q.tier
+          level: q.tier,
+          questionText: qText,
+          userAns: userAnsDisplay,
+          correctAns: tar
         });
       }
 
